@@ -1,0 +1,39 @@
+﻿@model QLyNhanSuABC.Models.HopDong
+@{
+    ViewData["Title"] = "Gia hạn hợp đồng";
+}
+
+<h2 class="mb-3">🔄 Gia hạn hợp đồng</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <div class="alert alert-info mb-3">
+            <strong>Hợp đồng hiện tại:</strong><br />
+            Loại: @Model.LoaiHD<br />
+            Ngày kết thúc hiện tại:
+            @(Model.NgayKetThuc.HasValue
+                        ? Model.NgayKetThuc.Value.ToString("dd/MM/yyyy")
+                        : "Không xác định")
+        </div>
+
+        <form method="post">
+            <input type="hidden" name="id" value="@Model.MaHD" />
+            <div class="mb-3">
+                <label>Ngày kết thúc mới</label>
+                <input name="ngayKetThucMoi" type="date" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label>Ghi chú gia hạn</label>
+                <textarea name="ghiChu" class="form-control" rows="2"
+                          placeholder="Lý do gia hạn..."></textarea>
+            </div>
+            <button class="btn btn-warning">🔄 Xác nhận gia hạn</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

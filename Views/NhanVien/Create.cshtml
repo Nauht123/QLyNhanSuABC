@@ -1,0 +1,23 @@
+﻿@model QLyNhanSuABC.Models.NhanVien
+
+<h2>Thêm nhân viên</h2>
+
+<form method="post">
+    <input asp-for="HoTen" placeholder="Họ tên" class="form-control" />
+
+    <select asp-for="MaPB" class="form-control">
+        @foreach (var pb in ViewBag.PhongBans)
+        {
+            <option value="@pb.MaPB">@pb.TenPB</option>
+        }
+    </select>
+
+    <select asp-for="MaCV" class="form-control">
+        @foreach (var cv in ViewBag.ChucVus)
+        {
+            <option value="@cv.MaCV">@cv.TenCV</option>
+        }
+    </select>
+
+    <button class="btn btn-success mt-2">Lưu</button>
+</form>

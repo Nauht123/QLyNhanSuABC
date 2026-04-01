@@ -1,0 +1,53 @@
+﻿@model List<QLyNhanSuABC.Models.ChucVu>
+@{
+    ViewData["Title"] = "Quản lý chức vụ";
+}
+
+<h2 class="mb-3">💼 Danh sách chức vụ</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+<a class="btn btn-primary mb-3" asp-action="Create">➕ Thêm chức vụ</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã CV</th>
+            <th>Tên chức vụ</th>
+            <th>Số nhân viên</th>
+            <th width="180px">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cv in Model)
+        {
+            <tr>
+                <td>@cv.MaCV</td>
+                <td>@cv.TenCV</td>
+                <td>
+                    @{
+                        var soNV = ViewBag.SoNhanVien != null
+                        ? ((Dictionary<int, int>)ViewBag.SoNhanVien)
+                        .GetValueOrDefault(cv.MaCV, 0)
+                        : 0;
+                    }
+                    @soNV
+                </td>
+                <td>
+                    <a class="btn btn-warning btn-sm"
+                       asp-action="Edit" asp-route-id="@cv.MaCV">Sửa</a>
+                    <a class="btn btn-danger btn-sm"
+                       asp-action="Delete" asp-route-id="@cv.MaCV"
+                       onclick="return confirm('Bạn có chắc muốn xóa?')">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

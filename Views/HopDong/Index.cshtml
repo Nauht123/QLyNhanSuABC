@@ -1,0 +1,144 @@
+﻿@model List<QLyNhanSuABC.Models.HopDong>
+@{
+    ViewData["Title"] = "Hợp đồng lao động";
+    var role = Context.Session.GetString("Role");
+    var maNV = Context.Session.GetInt32("MaNV");
+}
+
+<h2 class="mb-3">📄 Hợp đồng lao động</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+@if (role == "QuanLy")
+{
+    <a class="btn btn-primary mb-3" asp-action="Create">➕ Thêm hợp đồng</a>
+}
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            @if (role == "QuanLy")
+            {
+                <th>Nhân viên</th>
+            }
+            <th>Loại HĐ</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Trạng thái</th>
+            <th>Chữ ký NV</th>
+            <th>Chữ ký QL</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var hd in Model)
+        {
+            <tr>
+                @if (role == "QuanLy")
+                {
+                    <td>@hd.NhanVien?.HoTen</td>
+                }
+            <td>@hd.LoaiHD</td>
+            <td>@hd.NgayBatDau.ToString("dd/MM/yyyy")</td>
+            <td>
+                @(hd.NgayKetThuc.HasValue
+                                ? hd.NgayKetThuc.Value.ToString("dd/MM/yyyy")
+                                : "Không xác định")
+            </td>
+            <td>
+                @if (hd.TrangThai == "Đang hiệu lực")
+                    {
+                        <span class="badge bg-success">✅ Đang hiệu lực</span>
+                    }
+                    else if (hd.TrangThai == "Chờ ký")
+                    {
+                        <span class="badge bg-secondary">⏳ Chờ ký</span>
+                    }
+                    else if (hd.TrangThai == "Nhân viên đã ký")
+                    {
+                        <span class="badge bg-info">✍️ NV đã ký</span>
+                    }
+                    else if (hd.TrangThai == "Hết hạn")
+                    {
+                        <span class="badge bg-warning">⚠️ Hết hạn</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">❌ Đã chấm dứt</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (hd.NhanVienDaKy)
+                    {
+                        <span class="text-success" title="@hd.NgayNhanVienKy?.ToString("dd/MM/yyyy HH:mm")">
+                            ✅ @hd.NgayNhanVienKy?.ToString("dd/MM")
+                        </span>
+                    }
+                    else
+                    {
+
+                        <span class="text-danger">❌ Chưa ký</span>
+                    }
+                </td>
+                <td class="text-center">
+                    @if (hd.QuanLyDaKy)
+                    {
+                        <span class="text-success" title="@hd.NguoiKyQuanLy">
+                            ✅ @hd.NgayQuanLyKy?.ToString("dd/MM")
+                        </span>
+                    }
+                    else
+                    {
+
+                        <span class="text-danger">❌ Chưa ký</span>
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-info btn-sm"
+                       asp-action="Detail" asp-route-id="@hd.MaHD">Chi tiết</a>
+
+                    @*  Nút ký — hiện đúng theo role và trạng thái *@
+                    @if (hd.TrangThai != "Đã chấm dứt")
+                    {
+                        @if (role == "NhanVien" && hd.MaNV == maNV && !hd.NhanVienDaKy)
+                        {
+                            <form method="post" asp-action="KyHopDong"
+                                  asp-route-id="@hd.MaHD" class="d-inline">
+                                <button class="btn btn-success btn-sm"
+                                        onclick="return confirm('Xác nhận ký hợp đồng?')">
+                                    ✍️ Ký
+                                </button>
+                            </form>
+                        }
+
+                        @if (role == "QuanLy" && !hd.QuanLyDaKy)
+                        {
+                            <form method="post" asp-action="KyHopDong"
+                                  asp-route-id="@hd.MaHD" class="d-inline">
+                                <button class="btn btn-success btn-sm"
+                                        onclick="return confirm('Xác nhận ký hợp đồng?')">
+                                    ✍️ Ký
+                                </button>
+                            </form>
+                        }
+
+                        @if (role == "QuanLy")
+                        {
+                            <a class="btn btn-warning btn-sm"
+                               asp-action="GiaHan" asp-route-id="@hd.MaHD">Gia hạn</a>
+                            <a class="btn btn-danger btn-sm"
+                               asp-action="ChamDut" asp-route-id="@hd.MaHD">Chấm dứt</a>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

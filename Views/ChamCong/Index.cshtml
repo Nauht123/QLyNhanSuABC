@@ -1,0 +1,205 @@
+﻿@model List<QLyNhanSuABC.Models.ChamCong>
+@{
+    ViewData["Title"] = "Chấm công";
+    var role = Context.Session.GetString("Role");
+    var chamHomNay = ViewBag.ChamHomNay as QLyNhanSuABC.Models.ChamCong;
+}
+
+<h2 class="mb-3">⏰ Chấm công</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+@* ✅ Nút chấm công cho Nhân viên *@
+@if (role == "NhanVien")
+{
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="mb-3">📅 Hôm nay: @DateTime.Now.ToString("dd/MM/yyyy")</h5>
+            <div class="row g-3">
+
+                @* Chưa chấm vào *@
+                @if (chamHomNay == null)
+                {
+                    <div class="col-auto">
+                        <form method="post" asp-action="ChamVao">
+                            <button class="btn btn-success btn-lg">
+                                🟢 Chấm công VÀO
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-auto d-flex align-items-center text-danger">
+                        ❌ Chưa chấm công hôm nay
+                    </div>
+                }
+                @* Đã chấm vào, chưa chấm ra *@
+                else if (chamHomNay.GioRa == null)
+                {
+                    <div class="col-auto d-flex align-items-center text-success">
+                        ✅ Đã vào lúc @chamHomNay.GioVao?.ToString("HH:mm")
+                    </div>
+                    <div class="col-auto">
+                        <form method="post" asp-action="ChamRa">
+                            <button class="btn btn-danger btn-lg">
+                                🔴 Chấm công RA
+                            </button>
+                        </form>
+                    </div>
+                }
+                @* Đã chấm đủ vào ra *@
+                else
+                {
+                    <div class="col-auto d-flex align-items-center">
+                        <div>
+                            <span class="text-success fw-bold">
+                                ✅ Hoàn thành hôm nay
+                            </span><br />
+                            <small>
+                                Vào: @chamHomNay.GioVao?.ToString("HH:mm") —
+                                Ra: @chamHomNay.GioRa?.ToString("HH:mm") —
+                                Số giờ: @chamHomNay.SoGioLam?.ToString("F1")h —
+                                Công: @chamHomNay.SoCong
+                            </small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Tổng công tháng -->
+<div class="alert alert-info">
+    📊 Tổng công tháng @ViewBag.Thang/@ViewBag.Nam:
+    <strong>@ViewBag.TongCong / 26 công</strong>
+</div>
+
+<!-- Bộ lọc -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="thang" class="form-select">
+            @for (int i = 1; i <= 12; i++)
+            {
+                <option value="@i" selected="@(i == (int)ViewBag.Thang)">
+                    Tháng @i
+                </option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="nam" class="form-select">
+            @for (int y = 2024; y <= 2026; y++)
+            {
+                <option value="@y" selected="@(y == (int)ViewBag.Nam)">@y</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-secondary">🔍 Lọc</button>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            @if (role == "QuanLy")
+            {
+                <th>Nhân viên</th>
+            }
+            <th>Ngày</th>
+            <th>Giờ vào</th>
+            <th>Giờ ra</th>
+            <th>Số giờ</th>
+            <th>Số công</th>
+            <th>Trạng thái</th>
+            @if (role == "QuanLy")
+            {
+                <th width="150px">Thao tác</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Any())
+        {
+            @foreach (var cc in Model)
+            {
+                <tr>
+                    @if (role == "QuanLy")
+                    {
+                        <td>@cc.NhanVien?.HoTen</td>
+                    }
+                    <td>@cc.NgayCham.ToString("dd/MM/yyyy")</td>
+                    <td>@cc.GioVao?.ToString("HH:mm")</td>
+                    <td>
+                        @if (cc.GioRa == null)
+                        {
+                            <span class="text-warning">Chưa ra</span>
+                        }
+                        else
+                        {
+                            @cc.GioRa?.ToString("HH:mm")
+                        }
+                    </td>
+                    <td>
+                        @if (cc.SoGioLam != null)
+                        {
+                            @($"{cc.SoGioLam:F1}h")
+                        }
+                    </td>
+                    <td>
+                        @if (cc.SoCong != null)
+                        {
+                            <span class="badge @(cc.SoCong >= 1 ? "bg-success" : "bg-warning")">
+                                @cc.SoCong công
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Chưa tính</span>
+                        }
+                    </td>
+                    <td>
+                        @if (cc.TrangThai == "Có mặt")
+                        {
+                            <span class="badge bg-success">✅ Có mặt</span>
+                        }
+                        else if (cc.TrangThai == "Vắng mặt")
+                        {
+                            <span class="badge bg-danger">❌ Vắng mặt</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">🏖️ Nghỉ phép</span>
+                        }
+                    </td>
+                    @if (role == "QuanLy")
+                    {
+                        <td>
+                            <a class="btn btn-warning btn-sm"
+                               asp-action="Edit"
+                               asp-route-id="@cc.MaCC">Sửa</a>
+                            <a class="btn btn-danger btn-sm"
+                               asp-action="Delete"
+                               asp-route-id="@cc.MaCC"
+                               onclick="return confirm('Xóa chấm công này?')">Xóa</a>
+                        </td>
+                    }
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center text-danger">
+                    Không có dữ liệu chấm công
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

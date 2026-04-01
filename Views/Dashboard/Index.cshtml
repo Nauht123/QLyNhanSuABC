@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var role = Context.Session.GetString("Role");
+}
+
+@if (role == "QuanLy")
+{
+    <h2 class="mb-4">Dashboard Quản lý</h2>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary shadow">
+                <div class="card-body text-center">
+                    <h5>Nhân viên</h5>
+                    <h2>@ViewBag.TongNhanVien</h2>
+                    <a class="btn btn-light btn-sm mt-2"
+                       asp-controller="NhanVien" asp-action="Index">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success shadow">
+                <div class="card-body text-center">
+                    <h5>Phòng ban</h5>
+                    <h2>@ViewBag.TongPhongBan</h2>
+                    <a class="btn btn-light btn-sm mt-2"
+                       asp-controller="PhongBan" asp-action="Index">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning shadow">
+                <div class="card-body text-center">
+                    <h5>Chức vụ</h5>
+                    <h2>@ViewBag.TongChucVu</h2>
+                    <a class="btn btn-light btn-sm mt-2"
+                       asp-controller="ChucVu" asp-action="Index">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-3">
+            <a asp-controller="ChamCong" asp-action="Index"
+               class="btn btn-outline-primary w-100 py-3">Chấm công</a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="Luong" asp-action="Index"
+               class="btn btn-outline-success w-100 py-3">Lương</a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="NghiPhep" asp-action="Index"
+               class="btn btn-outline-warning w-100 py-3">🏖Nghỉ phép</a>
+        </div>
+        <div class="col-md-3">
+            <a asp-controller="BaoCao" asp-action="Index"
+               class="btn btn-outline-danger w-100 py-3">Báo cáo</a>
+        </div>
+    </div>
+}
+else if (role == "NhanVien")
+{
+    var nv = ViewBag.NhanVien as QLyNhanSuABC.Models.NhanVien;
+
+    <h2 class="mb-4">Xin chào, @nv?.HoTen!</h2>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Thông tin cá nhân</h5>
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Họ tên:</strong></td>
+                            <td>@nv?.HoTen</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngày sinh:</strong></td>
+                            <td>@nv?.NgaySinh.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Giới tính:</strong></td>
+                            <td>@nv?.GioiTinh</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SĐT:</strong></td>
+                            <td>@nv?.SDT</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email:</strong></td>
+                            <td>@nv?.Email</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phòng ban:</strong></td>
+                            <td>@nv?.PhongBan?.TenPB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chức vụ:</strong></td>
+                            <td>@nv?.ChucVu?.TenCV</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="row g-3">
+                <div class="col-6">
+                    <a asp-controller="ChamCong" asp-action="Index"
+                       class="btn btn-outline-primary w-100 py-4">
+                        <br />Chấm công
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a asp-controller="Luong" asp-action="Index"
+                       class="btn btn-outline-success w-100 py-4">
+                        <br />Lương
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a asp-controller="NghiPhep" asp-action="Index"
+                       class="btn btn-outline-warning w-100 py-4">
+                        <br />Nghỉ phép
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a asp-controller="ThongTin" asp-action="Index"
+                       class="btn btn-outline-info w-100 py-4">
+                        <br />Thông tin cá nhân
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

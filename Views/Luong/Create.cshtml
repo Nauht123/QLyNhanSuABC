@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Thêm lương";
+}
+
+<h2 class="mb-3">➕ Thêm lương</h2>
+
+<div class="card shadow" style="max-width:550px">
+    <div class="card-body">
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">❌ @TempData["Error"]</div>
+        }
+
+        <form method="post">
+            <div class="mb-3">
+                <label>Nhân viên</label>
+                <select name="MaNV" class="form-select" required>
+                    <option value="">-- Chọn nhân viên --</option>
+                    @foreach (var nv in ViewBag.NhanViens)
+                    {
+                        <option value="@nv.MaNV">@nv.HoTen</option>
+                    }
+                </select>
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label>Tháng</label>
+                    <select name="Thang" class="form-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i" selected="@(i == DateTime.Now.Month)">
+                                Tháng @i
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col mb-3">
+                    <label>Năm</label>
+                    <input name="Nam" type="number" class="form-control"
+                           value="@DateTime.Now.Year" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label>Lương cơ bản (đ)</label>
+                <input name="LuongCoBan" type="number" class="form-control"
+                       value="10000000" required />
+            </div>
+            <div class="mb-3">
+                <label>Phụ cấp (đ)</label>
+                <input name="PhuCap" type="number" class="form-control"
+                       value="500000" />
+            </div>
+            <div class="mb-3">
+                <label>Khấu trừ (đ)</label>
+                <input name="KhauTru" type="number" class="form-control"
+                       value="0" />
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary">💾 Lưu thủ công</button>
+                <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+            </div>
+        </form>
+
+        <hr />
+
+        <!-- ✅ Tính lương tự động theo chấm công -->
+        <h6 class="text-muted">⚡ Tính lương tự động theo chấm công</h6>
+        <form method="post" asp-action="TinhLuongTuDong">
+            <div class="mb-3">
+                <label>Nhân viên</label>
+                <select name="maNV" class="form-select" required>
+                    <option value="">-- Chọn nhân viên --</option>
+                    @foreach (var nv in ViewBag.NhanViens)
+                    {
+                        <option value="@nv.MaNV">@nv.HoTen</option>
+                    }
+                </select>
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label>Tháng</label>
+                    <select name="thang" class="form-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i" selected="@(i == DateTime.Now.Month)">
+                                Tháng @i
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col mb-3">
+                    <label>Năm</label>
+                    <input name="nam" type="number" class="form-control"
+                           value="@DateTime.Now.Year" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label>Lương cơ bản (đ)</label>
+                <input name="luongCoBan" type="number" class="form-control"
+                       value="10000000" />
+            </div>
+            <div class="mb-3">
+                <label>Phụ cấp (đ)</label>
+                <input name="phuCap" type="number" class="form-control"
+                       value="500000" />
+            </div>
+            <div class="mb-3">
+                <label>Khấu trừ (đ)</label>
+                <input name="khauTru" type="number" class="form-control"
+                       value="0" />
+            </div>
+            <button class="btn btn-success">⚡ Tính tự động</button>
+        </form>
+    </div>
+</div>

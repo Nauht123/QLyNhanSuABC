@@ -1,0 +1,118 @@
+﻿@model List<QLyNhanSuABC.Models.Luong>
+@{
+    ViewData["Title"] = "Lương";
+    var role = Context.Session.GetString("Role");
+}
+
+<h2 class="mb-3">💰 Bảng lương</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+<!-- Bộ lọc -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="thang" class="form-select">
+            @for (int i = 1; i <= 12; i++)
+            {
+                <option value="@i" selected="@(i == (int)ViewBag.Thang)">
+                    Tháng @i
+                </option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="nam" class="form-select">
+            @for (int y = 2024; y <= 2026; y++)
+            {
+                <option value="@y" selected="@(y == (int)ViewBag.Nam)">@y</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-secondary">🔍 Lọc</button>
+    </div>
+    @if (role == "QuanLy")
+    {
+        <div class="col-auto">
+            <a class="btn btn-primary" asp-action="Create">➕ Tính lương</a>
+        </div>
+    }
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            @if (role == "QuanLy")
+            {
+                <th>Nhân viên</th>
+                <th>Phòng ban</th>
+            }
+            <th>Tháng/Năm</th>
+            <th class="text-end">Lương cơ bản</th>
+            <th class="text-end">Phụ cấp</th>
+            <th class="text-end">Khấu trừ</th>
+            <th class="text-end">Tổng lương</th>
+            @if (role == "QuanLy")
+            {
+                <th width="180px">Thao tác</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Any())
+        {
+            @foreach (var l in Model)
+            {
+                <tr>
+                    @if (role == "QuanLy")
+                    {
+                        <td>@l.NhanVien?.HoTen</td>
+                        <td>@l.NhanVien?.PhongBan?.TenPB</td>
+                    }
+                    <td>Tháng @l.Thang/@l.Nam</td>
+                    <td class="text-end">@l.LuongCoBan.ToString("N0") đ</td>
+                    <td class="text-end">@l.PhuCap.ToString("N0") đ</td>
+                    <td class="text-end text-danger">-@l.KhauTru.ToString("N0") đ</td>
+                    <td class="text-end fw-bold text-success">
+                        @l.TongLuong.ToString("N0") đ
+                    </td>
+                    @if (role == "QuanLy")
+                    {
+                        <td>
+                            <a class="btn btn-warning btn-sm"
+                               asp-action="Edit" asp-route-id="@l.MaL">Sửa</a>
+                            <a class="btn btn-danger btn-sm"
+                               asp-action="Delete" asp-route-id="@l.MaL"
+                               onclick="return confirm('Xóa lương này?')">Xóa</a>
+                        </td>
+                    }
+                </tr>
+            }
+            @if (role == "QuanLy")
+            {
+                <tr class="table-secondary fw-bold">
+                    <td colspan="6" class="text-end">Tổng chi lương:</td>
+                    <td class="text-end text-success">
+                        @Model.Sum(x => x.TongLuong).ToString("N0") đ
+                    </td>
+                    <td></td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center text-danger">
+                    Không có dữ liệu lương
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

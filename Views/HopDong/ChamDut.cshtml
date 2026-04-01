@@ -1,0 +1,45 @@
+﻿@model QLyNhanSuABC.Models.HopDong
+@{
+    ViewData["Title"] = "Chấm dứt hợp đồng";
+}
+
+<h2 class="mb-3">⛔ Chấm dứt hợp đồng</h2>
+
+<div class="card shadow border-danger" style="max-width:500px">
+    <div class="card-body">
+        <div class="alert alert-warning">
+            ⚠️ <strong>Lưu ý:</strong> Hành động này không thể hoàn tác!
+            Hợp đồng sẽ bị chấm dứt và nhân viên sẽ không còn làm việc.
+        </div>
+
+        <table class="table table-borderless mb-3">
+            <tr>
+                <td><strong>Nhân viên:</strong></td>
+                <td>@Model.NhanVien?.HoTen</td>
+            </tr>
+            <tr>
+                <td><strong>Loại HĐ:</strong></td>
+                <td>@Model.LoaiHD</td>
+            </tr>
+            <tr>
+                <td><strong>Ngày bắt đầu:</strong></td>
+                <td>@Model.NgayBatDau.ToString("dd/MM/yyyy")</td>
+            </tr>
+        </table>
+
+        <form method="post">
+            <input type="hidden" name="id" value="@Model.MaHD" />
+            <div class="mb-3">
+                <label class="fw-bold text-danger">Lý do chấm dứt (*bắt buộc)</label>
+                <textarea name="lyDo" class="form-control border-danger"
+                          rows="3" required
+                          placeholder="Nhập lý do chấm dứt hợp đồng..."></textarea>
+            </div>
+            <button class="btn btn-danger"
+                    onclick="return confirm('Bạn có chắc chắn muốn chấm dứt hợp đồng này?')">
+                ⛔ Xác nhận chấm dứt
+            </button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

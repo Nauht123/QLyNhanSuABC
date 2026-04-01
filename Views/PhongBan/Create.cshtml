@@ -1,0 +1,19 @@
+﻿@model QLyNhanSuABC.Models.PhongBan
+@{
+    ViewData["Title"] = "Thêm phòng ban";
+}
+
+<h2 class="mb-3">➕ Thêm phòng ban</h2>
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label>Tên phòng ban</label>
+                <input name="TenPB" class="form-control" required />
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

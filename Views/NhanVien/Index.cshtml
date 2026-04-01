@@ -1,0 +1,66 @@
+﻿@model List<QLyNhanSuABC.Models.NhanVien>
+
+@{
+    ViewData["Title"] = "Danh sách nhân viên";
+}
+
+<h2 class="mb-3">Danh sách nhân viên</h2>
+
+<a class="btn btn-primary mb-3" asp-action="Create">
+    ➕ Thêm nhân viên
+</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Họ tên</th>
+            <th>Ngày sinh</th>
+            <th>Giới tính</th>
+            <th>SĐT</th>
+            <th>Email</th>
+            <th>Phòng ban</th>
+            <th>Chức vụ</th>
+            <th width="180px">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        @if (Model != null && Model.Any())
+        {
+            foreach (var nv in Model)
+            {
+                <tr>
+                    <td>@nv.HoTen</td>
+                    <td>@nv.NgaySinh.ToString("dd/MM/yyyy")</td>
+                    <td>@nv.GioiTinh</td>
+                    <td>@nv.SDT</td>
+                    <td>@nv.Email</td>
+                    <td>@nv.PhongBan?.TenPB</td>
+                    <td>@nv.ChucVu?.TenCV</td>
+
+                    <td>
+                        <a class="btn btn-warning btn-sm"
+                           asp-action="Edit"
+                           asp-route-id="@nv.MaNV">Sửa</a>
+
+                        <a class="btn btn-danger btn-sm"
+                           asp-action="Delete"
+                           asp-route-id="@nv.MaNV"
+                           onclick="return confirm('Bạn có chắc muốn xóa?');">
+                            Xóa
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center text-danger">
+                    Không có dữ liệu
+                </td>
+            </tr>
+        }
+
+    </tbody>
+</table>

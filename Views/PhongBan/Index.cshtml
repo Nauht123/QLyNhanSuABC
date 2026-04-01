@@ -1,0 +1,52 @@
+﻿@model List<QLyNhanSuABC.Models.PhongBan>
+@{
+    ViewData["Title"] = "Quản lý phòng ban";
+}
+
+<h2 class="mb-3">🏢 Danh sách phòng ban</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+<a class="btn btn-primary mb-3" asp-action="Create">➕ Thêm phòng ban</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã PB</th>
+            <th>Tên phòng ban</th>
+            <th>Số nhân viên</th>
+            <th width="180px">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var pb in Model)
+        {
+            <tr>
+                <td>@pb.MaPB</td>
+                <td>@pb.TenPB</td>
+                <td>
+                    @{
+                        var soNV = ViewBag.SoNhanVien != null
+                        ? ((Dictionary<int, int>)ViewBag.SoNhanVien).GetValueOrDefault(pb.MaPB, 0)
+                        : 0;
+                    }
+                    @soNV
+                </td>
+                <td>
+                    <a class="btn btn-warning btn-sm"
+                       asp-action="Edit" asp-route-id="@pb.MaPB">Sửa</a>
+                    <a class="btn btn-danger btn-sm"
+                       asp-action="Delete" asp-route-id="@pb.MaPB"
+                       onclick="return confirm('Bạn có chắc muốn xóa?')">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

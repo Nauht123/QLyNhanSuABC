@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Thêm chấm công";
+}
+
+<h2 class="mb-3">➕ Thêm chấm công</h2>
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label>Nhân viên</label>
+                <select name="MaNV" class="form-select" required>
+                    <option value="">-- Chọn nhân viên --</option>
+                    @foreach (var nv in ViewBag.NhanViens)
+                    {
+                        <option value="@nv.MaNV">@nv.HoTen</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Ngày chấm công</label>
+                <input name="NgayCham" type="date" class="form-control"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="mb-3">
+                <label>Trạng thái</label>
+                <select name="TrangThai" class="form-select">
+                    <option value="Có mặt"> Có mặt</option>
+                    <option value="Vắng mặt"> Vắng mặt</option>
+                    <option value="Nghỉ phép"> Nghỉ phép</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Ghi chú</label>
+                <input name="GhiChu" class="form-control" />
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

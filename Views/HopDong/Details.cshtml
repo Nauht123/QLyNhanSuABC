@@ -1,0 +1,63 @@
+﻿@model QLyNhanSuABC.Models.HopDong
+@{
+    ViewData["Title"] = "Chi tiết hợp đồng";
+}
+
+<h2 class="mb-3">📄 Chi tiết hợp đồng</h2>
+
+<div class="card shadow" style="max-width:600px">
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <td><strong>Nhân viên:</strong></td>
+                <td>@Model.NhanVien?.HoTen</td>
+            </tr>
+            <tr>
+                <td><strong>Loại hợp đồng:</strong></td>
+                <td>@Model.LoaiHD</td>
+            </tr>
+            <tr>
+                <td><strong>Ngày bắt đầu:</strong></td>
+                <td>@Model.NgayBatDau.ToString("dd/MM/yyyy")</td>
+            </tr>
+            <tr>
+                <td><strong>Ngày kết thúc:</strong></td>
+                <td>
+                    @(Model.NgayKetThuc.HasValue
+                                        ? Model.NgayKetThuc.Value.ToString("dd/MM/yyyy")
+                                        : "Không xác định")
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Trạng thái:</strong></td>
+                <td>
+                    @if (Model.TrangThai == "Đang hiệu lực")
+                    {
+                        <span class="badge bg-success">✅ Đang hiệu lực</span>
+                    }
+                    else if (Model.TrangThai == "Hết hạn")
+                    {
+                        <span class="badge bg-warning">⚠️ Hết hạn</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">❌ Đã chấm dứt</span>
+                    }
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Ghi chú:</strong></td>
+                <td>@Model.GhiChu</td>
+            </tr>
+            <tr>
+                <td><strong>Cập nhật bởi:</strong></td>
+                <td>@Model.NguoiCapNhat</td>
+            </tr>
+            <tr>
+                <td><strong>Ngày cập nhật:</strong></td>
+                <td>@Model.NgayCapNhat?.ToString("dd/MM/yyyy HH:mm")</td>
+            </tr>
+        </table>
+        <a class="btn btn-secondary" asp-action="Index">← Quay lại</a>
+    </div>
+</div>

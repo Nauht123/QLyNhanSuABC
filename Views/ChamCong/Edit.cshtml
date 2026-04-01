@@ -1,0 +1,48 @@
+﻿@model QLyNhanSuABC.Models.ChamCong
+@{
+    ViewData["Title"] = "Sửa chấm công";
+}
+
+<h2 class="mb-3">✏️ Sửa chấm công</h2>
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="MaCC" value="@Model.MaCC" />
+            <div class="mb-3">
+                <label>Nhân viên</label>
+                <select name="MaNV" class="form-select">
+                    @foreach (var nv in ViewBag.NhanViens)
+                    {
+                        <option value="@nv.MaNV"
+                                selected="@(nv.MaNV == Model.MaNV)">
+                            @nv.HoTen
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Ngày chấm công</label>
+                <input name="NgayCham" type="date" class="form-control"
+                       value="@Model.NgayCham.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="mb-3">
+                <label>Trạng thái</label>
+                <select name="TrangThai" class="form-select">
+                    <option value="Có mặt"
+                            selected="@(Model.TrangThai == "Có mặt")">✅ Có mặt</option>
+                    <option value="Vắng mặt"
+                            selected="@(Model.TrangThai == "Vắng mặt")">❌ Vắng mặt</option>
+                    <option value="Nghỉ phép"
+                            selected="@(Model.TrangThai == "Nghỉ phép")">🏖️ Nghỉ phép</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Ghi chú</label>
+                <input name="GhiChu" value="@Model.GhiChu" class="form-control" />
+            </div>
+            <button class="btn btn-warning">Cập nhật</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

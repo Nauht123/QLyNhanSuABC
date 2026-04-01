@@ -1,0 +1,40 @@
+﻿@model QLyNhanSuABC.Models.Luong
+@{
+    ViewData["Title"] = "Sửa lương";
+}
+
+<h2 class="mb-3">✏️ Sửa lương</h2>
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="MaL" value="@Model.MaL" />
+            <input type="hidden" name="MaNV" value="@Model.MaNV" />
+            <input type="hidden" name="Thang" value="@Model.Thang" />
+            <input type="hidden" name="Nam" value="@Model.Nam" />
+
+            <div class="mb-2">
+                <label>Tháng/Năm</label>
+                <input class="form-control" value="Tháng @Model.Thang/@Model.Nam"
+                       disabled />
+            </div>
+            <div class="mb-3">
+                <label>Lương cơ bản (đ)</label>
+                <input name="LuongCoBan" type="number" class="form-control"
+                       value="@Model.LuongCoBan" required />
+            </div>
+            <div class="mb-3">
+                <label>Phụ cấp (đ)</label>
+                <input name="PhuCap" type="number" class="form-control"
+                       value="@Model.PhuCap" />
+            </div>
+            <div class="mb-3">
+                <label>Khấu trừ (đ)</label>
+                <input name="KhauTru" type="number" class="form-control"
+                       value="@Model.KhauTru" />
+            </div>
+            <button class="btn btn-warning">Cập nhật</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

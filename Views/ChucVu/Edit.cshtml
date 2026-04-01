@@ -1,0 +1,20 @@
+﻿@model QLyNhanSuABC.Models.ChucVu
+@{
+    ViewData["Title"] = "Sửa chức vụ";
+}
+
+<h2 class="mb-3">✏️ Sửa chức vụ</h2>
+
+<div class="card shadow" style="max-width:500px">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="MaCV" value="@Model.MaCV" />
+            <div class="mb-3">
+                <label>Tên chức vụ</label>
+                <input name="TenCV" value="@Model.TenCV" class="form-control" required />
+            </div>
+            <button class="btn btn-warning">Cập nhật</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <title>Đăng nhập</title>
+</head>
+<body class="bg-light">
+    <div class="container mt-5" style="max-width:400px">
+        <div class="card shadow">
+            <div class="card-body">
+                <h4 class="card-title text-center mb-4">Đăng nhập</h4>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success text-center">
+                        ✅ @TempData["Success"]
+                    </div>
+                }
+                @if (TempData["Warning"] != null)
+                {
+                    <div class="alert alert-warning text-center">
+                        ⚠️ @TempData["Warning"]
+                    </div>
+                }
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                <!-- ✅ Thêm asp-controller và asp-action -->
+                <form method="post" asp-controller="Auth" asp-action="Login">
+                    <div class="mb-3">
+                        <label>Tên đăng nhập</label>
+                        <input name="tenDangNhap" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Mật khẩu</label>
+                        <input name="matKhau" type="password" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+                    <a asp-controller="Auth" asp-action="Register"
+                       class="btn btn-outline-success w-100 mt-2">Đăng ký</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
