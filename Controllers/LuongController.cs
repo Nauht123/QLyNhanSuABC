@@ -58,6 +58,16 @@ public class LuongController : BaseController
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
+        // ✅ Ràng buộc: Chỉ tính lương cho NV có hợp đồng đang hiệu lực
+        if (!_context.HopDongs.Any(x =>
+            x.MaNV == luong.MaNV &&
+            x.TrangThai == "Đang hiệu lực"))
+        {
+            TempData["Error"] = "Nhân viên này chưa có hợp đồng đang hiệu lực!";
+            ViewBag.NhanViens = _context.NhanViens.ToList();
+            return View(luong);
+        }
+
         if (_context.Luongs.Any(x =>
             x.MaNV == luong.MaNV &&
             x.Thang == luong.Thang &&
@@ -68,9 +78,7 @@ public class LuongController : BaseController
             return View(luong);
         }
 
-        // Tự tính TongLuong
         luong.TongLuong = luong.LuongCoBan + luong.PhuCap - luong.KhauTru;
-
         _context.Luongs.Add(luong);
         _context.SaveChanges();
         TempData["Success"] = "Thêm lương thành công!";
@@ -124,47 +132,29 @@ public class LuongController : BaseController
     //  Tính lương tự động theo số công chấm công
     [HttpPost]
     public IActionResult TinhLuongTuDong(int maNV, int thang, int nam,
-                                          decimal luongCoBan, decimal phuCap, decimal khauTru)
+                                      decimal luongCoBan, decimal phuCap, decimal khauTru)
     {
         var role = HttpContext.Session.GetString("Role");
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
-        // Kiểm tra đã có lương chưa
-        if (_context.Luongs.Any(x =>
-            x.MaNV == maNV && x.Thang == thang && x.Nam == nam))
+        try
         {
-            TempData["Error"] = "Nhân viên này đã có lương tháng này rồi!";
-            return RedirectToAction("Index");
+            // ✅ Gọi SP thay vì tính thủ công
+            _context.Database.ExecuteSqlRaw(
+                "EXEC sp_TinhLuongThang @Thang, @Nam, @LuongCoBan",
+                new Microsoft.Data.SqlClient.SqlParameter("@Thang", thang),
+                new Microsoft.Data.SqlClient.SqlParameter("@Nam", nam),
+                new Microsoft.Data.SqlClient.SqlParameter("@LuongCoBan", luongCoBan)
+            );
+
+            TempData["Success"] = $"Tính lương tháng {thang}/{nam} thành công!";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi: {ex.Message}";
         }
 
-        //  Tính tổng công từ bảng ChamCong
-        var tongCong = _context.ChamCongs
-            .Where(x => x.MaNV == maNV &&
-                        x.NgayCham.Month == thang &&
-                        x.NgayCham.Year == nam)
-            .Sum(x => x.SoCong ?? 0);
-
-        //  Tính lương theo công (26 công = lương đầy đủ)
-        var tongLuong = (luongCoBan / 26 * (decimal)tongCong) + phuCap - khauTru;
-
-        var luong = new Luong
-        {
-            MaNV = maNV,
-            Thang = thang,
-            Nam = nam,
-            LuongCoBan = luongCoBan,
-            PhuCap = phuCap,
-            KhauTru = khauTru,
-            TongLuong = Math.Round(tongLuong, 0)
-        };
-
-        _context.Luongs.Add(luong);
-        _context.SaveChanges();
-
-        TempData["Success"] = $"Tính lương thành công! " +
-                              $"Tổng công: {tongCong:F1}/26 — " +
-                              $"Tổng lương: {tongLuong:N0}đ";
         return RedirectToAction("Index");
     }
 }

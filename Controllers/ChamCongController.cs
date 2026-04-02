@@ -52,37 +52,43 @@ public class ChamCongController : BaseController
     }
 
     //  Nhân viên chấm công VÀO
+    // ✅ Trigger tự xử lý vào/ra — chỉ cần INSERT GioVao
     [HttpPost]
     public IActionResult ChamVao()
     {
         var maNV = HttpContext.Session.GetInt32("MaNV");
         if (maNV == null) return RedirectToAction("Login", "Auth");
 
-        // Kiểm tra đã chấm vào hôm nay chưa
-        if (_context.ChamCongs.Any(x =>
-            x.MaNV == maNV &&
-            x.NgayCham.Date == DateTime.Today))
+        // Kiểm tra hợp đồng
+        if (!_context.HopDongs.Any(x =>
+            x.MaNV == maNV && x.TrangThai == "Đang hiệu lực"))
         {
-            TempData["Error"] = "Bạn đã chấm công vào hôm nay rồi!";
+            TempData["Error"] = "Bạn chưa có hợp đồng đang hiệu lực!";
             return RedirectToAction("Index");
         }
 
-        var cc = new ChamCong
+        try
         {
-            MaNV = maNV.Value,
-            NgayCham = DateTime.Today,
-            GioVao = DateTime.Now,
-            TrangThai = "Có mặt",
-            GhiChu = "Chấm công vào"
-        };
+            // ✅ Trigger trg_CapNhatGioRa tự xử lý vào/ra
+            _context.Database.ExecuteSqlRaw(
+                "INSERT INTO ChamCongs (MaNV, NgayCham, GioVao, TrangThai, SoCong, SoGioLam) " +
+                "VALUES (@MaNV, @NgayCham, @GioVao, N'Có mặt', 0, 0)",
+                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@NgayCham", DateTime.Now),
+                new Microsoft.Data.SqlClient.SqlParameter("@GioVao", DateTime.Now)
+            );
 
-        _context.ChamCongs.Add(cc);
-        _context.SaveChanges();
-        TempData["Success"] = $"Chấm công vào lúc {DateTime.Now:HH:mm} thành công!";
+            TempData["Success"] = $"Chấm công lúc {DateTime.Now:HH:mm} thành công!";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi: {ex.Message}";
+        }
+
         return RedirectToAction("Index");
     }
 
-    //  Nhân viên chấm công RA
+    // ✅ Chấm ra — cũng INSERT, trigger tự nhận biết và UPDATE
     [HttpPost]
     public IActionResult ChamRa()
     {
@@ -90,8 +96,7 @@ public class ChamCongController : BaseController
         if (maNV == null) return RedirectToAction("Login", "Auth");
 
         var cc = _context.ChamCongs.FirstOrDefault(x =>
-            x.MaNV == maNV &&
-            x.NgayCham.Date == DateTime.Today);
+            x.MaNV == maNV && x.NgayCham.Date == DateTime.Today);
 
         if (cc == null)
         {
@@ -105,21 +110,27 @@ public class ChamCongController : BaseController
             return RedirectToAction("Index");
         }
 
-        cc.GioRa = DateTime.Now;
+        try
+        {
+            // ✅ INSERT lần 2 → Trigger nhận biết đã có bản ghi → tự UPDATE GioRa
+            _context.Database.ExecuteSqlRaw(
+                "INSERT INTO ChamCongs (MaNV, NgayCham, GioVao, TrangThai, SoCong, SoGioLam) " +
+                "VALUES (@MaNV, @NgayCham, @GioVao, N'Có mặt', 0, 0)",
+                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@NgayCham", DateTime.Now),
+                new Microsoft.Data.SqlClient.SqlParameter("@GioVao", DateTime.Now)
+            );
 
-        //  Tính số giờ làm
-        cc.SoGioLam = (cc.GioRa - cc.GioVao)?.TotalHours ?? 0;
+            // Reload để lấy kết quả sau trigger
+            _context.Entry(cc).Reload();
+            TempData["Success"] = $"Chấm công ra lúc {DateTime.Now:HH:mm}. " +
+                                  $"Số giờ: {cc.SoGioLam:F1}h - Công: {cc.SoCong}";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi: {ex.Message}";
+        }
 
-        //  Tính công: >= 8 tiếng = 1 công, < 8 tiếng = tính theo tỉ lệ
-        cc.SoCong = cc.SoGioLam >= 8 ? 1 : Math.Round(cc.SoGioLam.Value / 8, 2);
-        cc.GhiChu = $"Vào: {cc.GioVao:HH:mm} - Ra: {cc.GioRa:HH:mm}";
-
-        _context.ChamCongs.Update(cc);
-        _context.SaveChanges();
-
-        TempData["Success"] = $"Chấm công ra lúc {DateTime.Now:HH:mm}. " +
-                              $"Số giờ làm: {cc.SoGioLam:F1}h - " +
-                              $"Số công: {cc.SoCong}";
         return RedirectToAction("Index");
     }
 

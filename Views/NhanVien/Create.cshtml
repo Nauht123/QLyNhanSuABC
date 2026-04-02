@@ -1,23 +1,77 @@
-﻿@model QLyNhanSuABC.Models.NhanVien
+﻿@{
+    ViewData["Title"] = "Thêm nhân viên";
+}
 
-<h2>Thêm nhân viên</h2>
+<h2 class="mb-3">➕ Thêm nhân viên</h2>
 
-<form method="post">
-    <input asp-for="HoTen" placeholder="Họ tên" class="form-control" />
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
 
-    <select asp-for="MaPB" class="form-control">
-        @foreach (var pb in ViewBag.PhongBans)
-        {
-            <option value="@pb.MaPB">@pb.TenPB</option>
-        }
-    </select>
+<div class="card shadow" style="max-width:600px">
+    <div class="card-body">
+        <form method="post">
+            <h6 class="text-muted mb-3">👤 Thông tin nhân viên</h6>
 
-    <select asp-for="MaCV" class="form-control">
-        @foreach (var cv in ViewBag.ChucVus)
-        {
-            <option value="@cv.MaCV">@cv.TenCV</option>
-        }
-    </select>
+            <div class="mb-3">
+                <label>Họ tên</label>
+                <input name="HoTen" class="form-control" required />
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label>Ngày sinh</label>
+                    <input name="NgaySinh" type="date" class="form-control" />
+                </div>
+                <div class="col mb-3">
+                    <label>Giới tính</label>
+                    <select name="GioiTinh" class="form-select">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label>Số điện thoại</label>
+                <input name="SDT" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label>Email</label>
+                <input name="Email" type="email" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label>Phòng ban</label>
+                <select name="MaPB" class="form-select" required>
+                    @foreach (var pb in ViewBag.PhongBans)
+                    {
+                        <option value="@pb.MaPB">@pb.TenPB</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Chức vụ</label>
+                <select name="MaCV" class="form-select" required>
+                    @foreach (var cv in ViewBag.ChucVus)
+                    {
+                        <option value="@cv.MaCV">@cv.TenCV</option>
+                    }
+                </select>
+            </div>
 
-    <button class="btn btn-success mt-2">Lưu</button>
-</form>
+            <hr />
+            <h6 class="text-muted mb-3">🔐 Tài khoản đăng nhập</h6>
+
+            <div class="mb-3">
+                <label>Tên đăng nhập</label>
+                <input name="tenDangNhap" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label>Mật khẩu</label>
+                <input name="matKhau" type="password" class="form-control" required />
+            </div>
+
+            <button class="btn btn-primary">💾 Lưu</button>
+            <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+        </form>
+    </div>
+</div>

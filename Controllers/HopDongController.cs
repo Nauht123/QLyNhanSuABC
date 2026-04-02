@@ -282,7 +282,7 @@ public class HopDongController : BaseController
         return RedirectToAction("Index");
     }
 
-    public IActionResult Detail(int id)
+    public IActionResult Details(int id)
     {
         var role = HttpContext.Session.GetString("Role");
         var maNV = HttpContext.Session.GetInt32("MaNV");

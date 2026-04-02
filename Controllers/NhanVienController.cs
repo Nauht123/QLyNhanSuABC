@@ -40,19 +40,38 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
-    public IActionResult Create(NhanVien nv)
+    public IActionResult Create(NhanVien nv, string tenDangNhap, string matKhau)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            _context.NhanViens.Add(nv);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
+            ViewBag.PhongBans = _context.PhongBans.ToList();
+            ViewBag.ChucVus = _context.ChucVus.ToList();
+            return View(nv);
         }
 
-        
-        ViewBag.PhongBans = _context.PhongBans.ToList();
-        ViewBag.ChucVus = _context.ChucVus.ToList();
+        try
+        {
+            // ✅ Gọi SP thêm nhân viên + tự tạo tài khoản
+            _context.Database.ExecuteSqlRaw(
+                "EXEC sp_ThemNhanVienMoi @HoTen, @Email, @SDT, @MaPB, @MaCV, @TenDangNhap, @MatKhau",
+                new Microsoft.Data.SqlClient.SqlParameter("@HoTen", nv.HoTen),
+                new Microsoft.Data.SqlClient.SqlParameter("@Email", nv.Email ?? ""),
+                new Microsoft.Data.SqlClient.SqlParameter("@SDT", nv.SDT ?? ""),
+                new Microsoft.Data.SqlClient.SqlParameter("@MaPB", nv.MaPB),
+                new Microsoft.Data.SqlClient.SqlParameter("@MaCV", nv.MaCV),
+                new Microsoft.Data.SqlClient.SqlParameter("@TenDangNhap", tenDangNhap),
+                new Microsoft.Data.SqlClient.SqlParameter("@MatKhau", matKhau)
+            );
 
-        return View(nv); 
+            TempData["Success"] = "Thêm nhân viên thành công!";
+            return RedirectToAction("Index");
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi: {ex.Message}";
+            ViewBag.PhongBans = _context.PhongBans.ToList();
+            ViewBag.ChucVus = _context.ChucVus.ToList();
+            return View(nv);
+        }
     }
 }
