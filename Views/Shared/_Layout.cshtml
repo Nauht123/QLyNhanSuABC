@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -21,8 +22,8 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         @{
-                            var role = Context.Session.GetString("Role");
-                            var tenDN = Context.Session.GetString("TenDangNhap");
+                            var role = Context.Request.Cookies["Role"];
+                            var tenDN = Context.Request.Cookies["TenDangNhap"];
                         }
 
                         @if (role == "NhanVien")

@@ -15,8 +15,8 @@ public class LuongController : BaseController
 
     public IActionResult Index(int? thang, int? nam)
     {
-        var role = HttpContext.Session.GetString("Role");
-        var maNV = HttpContext.Session.GetInt32("MaNV");
+        var role = Request.Cookies["Role"];
+        var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
 
         thang ??= DateTime.Now.Month;
         nam ??= DateTime.Now.Year;
@@ -43,7 +43,7 @@ public class LuongController : BaseController
 
     public IActionResult Create()
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -54,7 +54,7 @@ public class LuongController : BaseController
     [HttpPost]
     public IActionResult Create(Luong luong)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -87,7 +87,7 @@ public class LuongController : BaseController
 
     public IActionResult Edit(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -101,7 +101,7 @@ public class LuongController : BaseController
     [HttpPost]
     public IActionResult Edit(Luong luong)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -116,7 +116,7 @@ public class LuongController : BaseController
 
     public IActionResult Delete(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -134,7 +134,7 @@ public class LuongController : BaseController
     public IActionResult TinhLuongTuDong(int maNV, int thang, int nam,
                                       decimal luongCoBan, decimal phuCap, decimal khauTru)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 

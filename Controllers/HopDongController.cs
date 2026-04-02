@@ -15,8 +15,8 @@ public class HopDongController : BaseController
 
     public IActionResult Index()
     {
-        var role = HttpContext.Session.GetString("Role");
-        var maNV = HttpContext.Session.GetInt32("MaNV");
+        var role = Request.Cookies["Role"];
+        var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
 
         IQueryable<HopDong> query = _context.HopDongs
             .Include(x => x.NhanVien);
@@ -32,7 +32,7 @@ public class HopDongController : BaseController
     // ✅ QuanLy tạo hợp đồng — trạng thái ban đầu là "Chờ ký"
     public IActionResult Create()
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -43,7 +43,7 @@ public class HopDongController : BaseController
     [HttpPost]
     public IActionResult Create(HopDong hd)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -82,8 +82,8 @@ public class HopDongController : BaseController
     [HttpPost]
     public IActionResult KyHopDong(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
-        var maNV = HttpContext.Session.GetInt32("MaNV");
+        var role = Request.Cookies["Role"];
+        var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
         var tenDangNhap = HttpContext.Session.GetString("TenDangNhap");
 
         var hd = _context.HopDongs.Find(id);
@@ -159,7 +159,7 @@ public class HopDongController : BaseController
     // ✅ Gia hạn hợp đồng
     public IActionResult GiaHan(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -178,7 +178,7 @@ public class HopDongController : BaseController
     [HttpPost]
     public IActionResult GiaHan(int id, DateTime ngayKetThucMoi, string? ghiChu)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -217,7 +217,7 @@ public class HopDongController : BaseController
     //  Chấm dứt hợp đồng
     public IActionResult ChamDut(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -239,7 +239,7 @@ public class HopDongController : BaseController
     [HttpPost]
     public IActionResult ChamDut(int id, string lyDo)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -284,8 +284,8 @@ public class HopDongController : BaseController
 
     public IActionResult Details(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
-        var maNV = HttpContext.Session.GetInt32("MaNV");
+        var role = Request.Cookies["Role"];
+        var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
 
         var hd = _context.HopDongs
             .Include(x => x.NhanVien)

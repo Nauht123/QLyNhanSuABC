@@ -7,17 +7,19 @@ public class BaseController : Controller
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
-        var role = HttpContext.Session.GetString("Role");
+        // ✅ Đọc từ Cookie thay vì Session
+        var role = context.HttpContext.Request.Cookies["Role"];
+        var tenDangNhap = context.HttpContext.Request.Cookies["TenDangNhap"];
 
         if (string.IsNullOrEmpty(role))
         {
-            TempData["Warning"] = "Vui lòng đăng nhập để tiếp tục!";
+            context.HttpContext.Response.Cookies.Delete("Role");
             context.Result = RedirectToAction("Login", "Auth");
             return;
         }
 
         ViewBag.Role = role;
-        ViewBag.TenDangNhap = HttpContext.Session.GetString("TenDangNhap");
+        ViewBag.TenDangNhap = tenDangNhap;
         base.OnActionExecuting(context);
     }
 }

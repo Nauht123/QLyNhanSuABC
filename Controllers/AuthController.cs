@@ -22,12 +22,20 @@ public class AuthController : Controller
             return View();
         }
 
-        HttpContext.Session.SetString("TenDangNhap", tk.TenDangNhap);
-        HttpContext.Session.SetString("Role", tk.Role);
-        HttpContext.Session.SetInt32("MaTK", tk.MaTK);
-        
+        //  Lưu vào Cookie thay vì Session
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Expires = DateTime.Now.AddMinutes(30),
+            SameSite = SameSiteMode.Strict
+        };
+
+        Response.Cookies.Append("TenDangNhap", tk.TenDangNhap, cookieOptions);
+        Response.Cookies.Append("Role", tk.Role, cookieOptions);
+        Response.Cookies.Append("MaTK", tk.MaTK.ToString(), cookieOptions);
+
         if (tk.MaNV.HasValue)
-            HttpContext.Session.SetInt32("MaNV", tk.MaNV.Value);
+            Response.Cookies.Append("MaNV", tk.MaNV.Value.ToString(), cookieOptions);
 
         return RedirectToAction("Index", "Dashboard");
     }
@@ -68,7 +76,11 @@ public class AuthController : Controller
 
     public IActionResult Logout()
     {
-        HttpContext.Session.Clear();
+        //  Xóa Cookie
+        Response.Cookies.Delete("TenDangNhap");
+        Response.Cookies.Delete("Role");
+        Response.Cookies.Delete("MaTK");
+        Response.Cookies.Delete("MaNV");
         return RedirectToAction("Login");
     }
 }

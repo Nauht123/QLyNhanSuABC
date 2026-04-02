@@ -15,8 +15,9 @@ public class ChamCongController : BaseController
 
     public IActionResult Index(int? thang, int? nam)
     {
-        var role = HttpContext.Session.GetString("Role");
-        var maNV = HttpContext.Session.GetInt32("MaNV");
+        //Sử dụng cookie để lấy role và maNV thay vì session, đảm bảo dữ liệu luôn có sẵn cho view
+        var role = Request.Cookies["Role"];
+        var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
 
         thang ??= DateTime.Now.Month;
         nam ??= DateTime.Now.Year;

@@ -11,10 +11,10 @@ public class DashboardController : BaseController
         _context = context;
     }
 
-    // Không cần override OnActionExecuting nữa
     public IActionResult Index()
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
+        var maNVStr = Request.Cookies["MaNV"];
 
         if (role == "QuanLy")
         {
@@ -24,15 +24,17 @@ public class DashboardController : BaseController
         }
         else if (role == "NhanVien")
         {
-            var maNV = HttpContext.Session.GetInt32("MaNV");
-            if (maNV == null) return RedirectToAction("Login", "Auth");
+            if (string.IsNullOrEmpty(maNVStr))
+                return RedirectToAction("Login", "Auth");
 
+            var maNV = int.Parse(maNVStr);
             var nv = _context.NhanViens
                 .Include(x => x.PhongBan)
                 .Include(x => x.ChucVu)
                 .FirstOrDefault(x => x.MaNV == maNV);
 
-            if (nv == null) return RedirectToAction("Login", "Auth");
+            if (nv == null)
+                return RedirectToAction("Login", "Auth");
 
             ViewBag.NhanVien = nv;
         }
