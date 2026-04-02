@@ -1,6 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Dashboard";
-    var role = Context.Session.GetString("Role");
+    var role = Context.Request.Cookies["Role"];
 }
 
 @if (role == "QuanLy")
