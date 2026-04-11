@@ -33,34 +33,38 @@ namespace QLyNhanSuABC.Migrations
         FROM NhanViens nv
         LEFT JOIN ChamCongs cc ON nv.MaNV = cc.MaNV 
             AND MONTH(cc.NgayCham) = @Thang AND YEAR(cc.NgayCham) = @Nam
-        -- Ở ĐÂY CHỈ DÙNG 1 DẤU NHÁY ĐƠN:
         WHERE EXISTS (SELECT 1 FROM HopDongs hd WHERE hd.MaNV = nv.MaNV AND hd.TrangThai = N'Đang hiệu lực')
         GROUP BY nv.MaNV;
     END");
 
+            // ✅ ĐÃ SỬA THÀNH 9 THAM SỐ VÀ TRUYỀN NGÀY SINH, GIỚI TÍNH TỪ FORM XUỐNG
+            // ✅ ĐÃ SỬA: Cập nhật thêm cột NhanVienMaNV cho bảng TaiKhoans
             migrationBuilder.Sql(@"
-    CREATE PROCEDURE sp_ThemNhanVienMoi
+    ALTER PROCEDURE sp_ThemNhanVienMoi
         @HoTen NVARCHAR(100),
         @Email NVARCHAR(100),
         @SDT NVARCHAR(20),
         @MaPB INT,
         @MaCV INT,
         @TenDangNhap NVARCHAR(50),
-        @MatKhau NVARCHAR(100)
+        @MatKhau NVARCHAR(100),
+        @NgaySinh DATETIME2(7),
+        @GioiTinh NVARCHAR(50)
     AS
     BEGIN
         DECLARE @NewMaNV INT;
         
-        -- 1. Thêm nhân viên (Sửa dấu nháy ở N'Nam')
+        -- 1. Thêm nhân viên 
         INSERT INTO NhanViens (HoTen, Email, SDT, MaPB, MaCV, NgaySinh, GioiTinh)
-        VALUES (@HoTen, @Email, @SDT, @MaPB, @MaCV, GETDATE(), N'Nam');
+        VALUES (@HoTen, @Email, @SDT, @MaPB, @MaCV, @NgaySinh, @GioiTinh);
         
         SET @NewMaNV = SCOPE_IDENTITY();
         
-        -- 2. Thêm tài khoản mặc định (Sửa dấu nháy ở N'NhanVien')
-        INSERT INTO TaiKhoans (TenDangNhap, MatKhau, Role, MaNV)
-        VALUES (@TenDangNhap, @MatKhau, N'NhanVien', @NewMaNV);
+        -- 2. Thêm tài khoản mặc định (ĐÃ SỬA: Thêm cột NhanVienMaNV)
+        INSERT INTO TaiKhoans (TenDangNhap, MatKhau, Role, MaNV, NhanVienMaNV)
+        VALUES (@TenDangNhap, @MatKhau, N'NhanVien', @NewMaNV, @NewMaNV);
     END");
+
             // Chèn Trigger
             migrationBuilder.Sql(@"
     IF OBJECT_ID('ChamCongs', 'U') IS NOT NULL
@@ -93,6 +97,7 @@ namespace QLyNhanSuABC.Migrations
             END
         ')
     END");
+
             migrationBuilder.Sql(@"
     IF OBJECT_ID('NhanViens', 'U') IS NOT NULL
     BEGIN
@@ -115,12 +120,16 @@ namespace QLyNhanSuABC.Migrations
         ')
     END");
         }
-        
+
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
+            // ✅ NÊN THÊM CÁC LỆNH XÓA VÀO ĐÂY ĐỂ CÓ THỂ ROLLBACK MIGRATION SAU NÀY
+            migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_TinhLuongThang;");
+            migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_ThemNhanVienMoi;");
+            migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_CapNhatGioRa;");
+            migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_KiemTraXoaNhanVien;");
         }
     }
 }

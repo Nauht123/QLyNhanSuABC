@@ -63,10 +63,10 @@
                                 <a class="nav-link text-dark" asp-controller="Luong" asp-action="Index">Lương</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="TaiKhoan" asp-action="Index">Tài khoản</a>
+                                <a class="nav-link text-dark" asp-controller="HopDong" asp-action="Index">Hợp đồng</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="HopDong" asp-action="Index">Hợp đồng</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="TaiKhoan" asp-action="Index">Tài khoản</a>
                             </li>
                         }
                     </ul>
@@ -93,7 +93,7 @@
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-5" style="padding-bottom: 80px !important;">
             @RenderBody()
         </main>
     </div>

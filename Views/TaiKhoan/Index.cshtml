@@ -1,0 +1,94 @@
+﻿@model List<QLyNhanSuABC.Models.TaiKhoan>
+@{
+    ViewData["Title"] = "Quản lý Tài khoản";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🔐 Quản lý Tài khoản Đăng nhập</h2>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="searchName" class="form-control" placeholder="Tìm theo tên đăng nhập hoặc họ tên..." value="@ViewBag.SearchName" />
+    </div>
+    <div class="col-md-3">
+        <select name="maCV" class="form-select">
+            <option value="">-- Tất cả chức vụ --</option>
+            @if (ViewBag.ChucVus != null)
+            {
+                foreach (var cv in ViewBag.ChucVus as List<QLyNhanSuABC.Models.ChucVu>)
+                {
+                    <option value="@cv.MaCV" selected="@(ViewBag.MaCV == cv.MaCV)">@cv.TenCV</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-secondary">🔍 Lọc</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-body">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tên đăng nhập</th>
+                    <th>Nhân viên sở hữu</th>
+                    <th>Phòng ban</th>
+                    <th>Chức vụ</th>
+                    <th>Quyền (Role)</th>
+                    <th width="150px" class="text-center">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var tk in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@tk.TenDangNhap</td>
+                            <td>
+                                @if (tk.NhanVien != null)
+                                {
+                                    <span class="fw-bold">@tk.NhanVien.HoTen</span>
+                                }
+                                else if (tk.Role == "QuanLy")
+                                {
+                                    <span class="text-danger fst-italic">Tài khoản Quản trị (Admin)</span>
+                                }
+                                else
+                                {
+                                    <span class="text-warning fst-italic">⚠️ Chưa liên kết hồ sơ</span>
+                                }
+                            </td>
+                            <td>
+                                @(tk.NhanVien?.PhongBan?.TenPB ?? "-")
+                            </td>
+                            <td>
+                                @(tk.NhanVien?.ChucVu?.TenCV ?? "-")
+                            </td>
+                            <td>
+                                <span class="badge @(tk.Role == "QuanLy" ? "bg-danger" : "bg-info text-dark")">
+                                    @tk.Role
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="ResetPassword" asp-route-id="@tk.MaTK" class="btn btn-warning btn-sm">
+                                    🔑 Đổi mật khẩu
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-danger">Không tìm thấy tài khoản nào phù hợp</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

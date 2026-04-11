@@ -13,9 +13,9 @@ public class ChamCongController : BaseController
         _context = context;
     }
 
-    public IActionResult Index(int? thang, int? nam)
+    // Thêm tham số searchName
+    public IActionResult Index(int? thang, int? nam, string? searchName)
     {
-        //Sử dụng cookie để lấy role và maNV thay vì session, đảm bảo dữ liệu luôn có sẵn cho view
         var role = Request.Cookies["Role"];
         var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
 
@@ -24,12 +24,20 @@ public class ChamCongController : BaseController
 
         ViewBag.Thang = thang;
         ViewBag.Nam = nam;
+        ViewBag.SearchName = searchName; // Lưu lại từ khóa để hiển thị trên View
 
         IQueryable<ChamCong> query = _context.ChamCongs
             .Include(x => x.NhanVien);
 
         if (role == "NhanVien")
+        {
             query = query.Where(x => x.MaNV == maNV);
+        }
+        else if (role == "QuanLy" && !string.IsNullOrEmpty(searchName))
+        {
+            // 🔍 Thêm điều kiện lọc theo tên nhân viên nếu là quản lý và có nhập từ khóa
+            query = query.Where(x => x.NhanVien.HoTen.Contains(searchName));
+        }
 
         var list = query
             .Where(x => x.NgayCham.Month == thang && x.NgayCham.Year == nam)
@@ -42,7 +50,6 @@ public class ChamCongController : BaseController
             var chamHomNay = _context.ChamCongs.FirstOrDefault(x =>
                 x.MaNV == maNV &&
                 x.NgayCham.Date == DateTime.Today);
-
             ViewBag.ChamHomNay = chamHomNay;
         }
 

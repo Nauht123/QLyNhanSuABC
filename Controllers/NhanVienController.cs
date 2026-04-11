@@ -57,15 +57,21 @@ public class NhanVienController : BaseController
         try
         {
             _context.Database.ExecuteSqlRaw(
-                "EXEC sp_ThemNhanVienMoi @HoTen, @Email, @SDT, @MaPB, @MaCV, @TenDangNhap, @MatKhau",
-                new Microsoft.Data.SqlClient.SqlParameter("@HoTen", nv.HoTen),
-                new Microsoft.Data.SqlClient.SqlParameter("@Email", (object?)nv.Email ?? DBNull.Value),
-                new Microsoft.Data.SqlClient.SqlParameter("@SDT", (object?)nv.SDT ?? DBNull.Value),
-                new Microsoft.Data.SqlClient.SqlParameter("@MaPB", nv.MaPB),
-                new Microsoft.Data.SqlClient.SqlParameter("@MaCV", nv.MaCV),
-                new Microsoft.Data.SqlClient.SqlParameter("@TenDangNhap", tenDangNhap),
-                new Microsoft.Data.SqlClient.SqlParameter("@MatKhau", matKhau)
-            );
+    // Đã thêm @NgaySinh và @GioiTinh vào câu lệnh EXEC
+    "EXEC sp_ThemNhanVienMoi @HoTen, @Email, @SDT, @MaPB, @MaCV, @TenDangNhap, @MatKhau, @NgaySinh, @GioiTinh",
+
+    new Microsoft.Data.SqlClient.SqlParameter("@HoTen", nv.HoTen),
+    new Microsoft.Data.SqlClient.SqlParameter("@Email", (object?)nv.Email ?? DBNull.Value),
+    new Microsoft.Data.SqlClient.SqlParameter("@SDT", (object?)nv.SDT ?? DBNull.Value),
+    new Microsoft.Data.SqlClient.SqlParameter("@MaPB", nv.MaPB),
+    new Microsoft.Data.SqlClient.SqlParameter("@MaCV", nv.MaCV),
+    new Microsoft.Data.SqlClient.SqlParameter("@TenDangNhap", tenDangNhap),
+    new Microsoft.Data.SqlClient.SqlParameter("@MatKhau", matKhau),
+
+    // TRUYỀN DỮ LIỆU TỪ FORM XUỐNG DATABASE Ở ĐÂY 👇
+    new Microsoft.Data.SqlClient.SqlParameter("@NgaySinh", nv.NgaySinh),
+    new Microsoft.Data.SqlClient.SqlParameter("@GioiTinh", nv.GioiTinh)
+);
 
             TempData["Success"] = "Thêm nhân viên thành công!";
             return RedirectToAction("Index");

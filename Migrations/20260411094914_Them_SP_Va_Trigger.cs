@@ -232,6 +232,31 @@ namespace QLyNhanSuABC.Migrations
                     DELETE FROM PhongBans WHERE MaPB IN (SELECT MaPB FROM deleted);
                 END;
             ");
+            // 13. Trigger: Kiểm tra định dạng số điện thoại
+            migrationBuilder.Sql(@"
+    CREATE TRIGGER trg_KiemTraSoDienThoai
+    ON NhanViens
+    AFTER INSERT, UPDATE
+    AS
+    BEGIN
+        IF UPDATE(SDT)
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM inserted 
+                WHERE SDT IS NOT NULL 
+                  AND (
+                      LEN(SDT) <> 10 
+                      OR SDT NOT LIKE '0%' 
+                      OR SDT LIKE '%[^0-9]%'
+                  )
+            )
+            BEGIN
+                RAISERROR(N'Lỗi: Số điện thoại không hợp lệ! Phải có đúng 10 chữ số, bắt đầu bằng số 0 và không chứa chữ cái.', 16, 1);
+                ROLLBACK TRANSACTION;
+            END
+        END
+    END;
+");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -243,6 +268,7 @@ namespace QLyNhanSuABC.Migrations
             migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_KiemTraNgayHopDong;");
             migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_TinhGioVaCong;");
             migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_NganXoaPhongBan;");
+            migrationBuilder.Sql("DROP TRIGGER IF EXISTS trg_KiemTraSoDienThoai;");
 
             // Xóa Procedures
             migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_KiemTraDangNhap;");

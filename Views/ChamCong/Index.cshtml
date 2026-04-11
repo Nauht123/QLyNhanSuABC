@@ -74,14 +74,23 @@
     </div>
 }
 
-<!-- Tổng công tháng -->
-<div class="alert alert-info">
-    📊 Tổng công tháng @ViewBag.Thang/@ViewBag.Nam:
-    <strong>@ViewBag.TongCong / 26 công</strong>
-</div>
-
+@if (role == "NhanVien")
+{
+    <div class="alert alert-info">
+        📊 Tổng công tháng @ViewBag.Thang/@ViewBag.Nam:
+        <strong>@ViewBag.TongCong / 26 công</strong>
+    </div>
+}
 <!-- Bộ lọc -->
 <form method="get" class="row g-2 mb-3">
+    @* Chỉ hiển thị ô tìm kiếm tên cho Quản lý *@
+    @if (role == "QuanLy")
+    {
+        <div class="col-auto">
+            <input type="text" name="searchName" class="form-control" placeholder="Nhập tên nhân viên..." value="@ViewBag.SearchName" />
+        </div>
+    }
+
     <div class="col-auto">
         <select name="thang" class="form-select">
             @for (int i = 1; i <= 12; i++)
