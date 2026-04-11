@@ -257,6 +257,42 @@ namespace QLyNhanSuABC.Migrations
         END
     END;
 ");
+            // ========================FUNCTION==================
+            // 14. Tạo Function: Tính tổng số công của nhân viên trong tháng
+            migrationBuilder.Sql(@"
+    CREATE FUNCTION fn_TinhTongSoCong (@MaNV INT, @Thang INT, @Nam INT)
+    RETURNS FLOAT
+    AS
+    BEGIN
+        DECLARE @TongCong FLOAT;
+        
+        SELECT @TongCong = ISNULL(SUM(SoCong), 0)
+        FROM ChamCongs
+        WHERE MaNV = @MaNV 
+          AND MONTH(NgayCham) = @Thang 
+          AND YEAR(NgayCham) = @Nam;
+          
+        RETURN @TongCong;
+    END;
+            ");
+            // ========================VIEW==================
+            // 15. Tạo View: Xem danh sách lương chi tiết kèm thông tin phòng ban
+            migrationBuilder.Sql(@"
+    CREATE VIEW v_ChiTietLuongNhanVien AS
+    SELECT 
+        nv.MaNV, 
+        nv.HoTen, 
+        pb.TenPB AS PhongBan, 
+        cv.TenCV AS ChucVu,
+        l.Thang, 
+        l.Nam, 
+        l.LuongCoBan, 
+        l.TongLuong
+    FROM NhanViens nv
+    JOIN PhongBans pb ON nv.MaPB = pb.MaPB
+    JOIN ChucVus cv ON nv.MaCV = cv.MaCV
+    JOIN Luongs l ON nv.MaNV = l.MaNV;
+            ");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
@@ -279,6 +315,11 @@ namespace QLyNhanSuABC.Migrations
             migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_DoiMatKhau;");
             migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_LayLichSuLuong;");
             migrationBuilder.Sql("DROP PROCEDURE IF EXISTS sp_ChamDutVaKhoaTaiKhoan;");
+
+            // Xóa Function
+            migrationBuilder.Sql("DROP FUNCTION IF EXISTS fn_TinhTongSoCong;");
+            // Xóa View
+            migrationBuilder.Sql("DROP VIEW IF EXISTS v_ChiTietLuongNhanVien;");
         }
     }
 }

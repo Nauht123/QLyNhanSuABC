@@ -119,6 +119,15 @@ public class LuongController : BaseController
         TempData["Success"] = "Xóa lương thành công!";
         return RedirectToAction("Index");
     }
+    public IActionResult XemBangLuong(int thang, int nam)
+    {
+        // Lấy dữ liệu từ View lên cực kỳ ngắn gọn
+        var danhSachLuong = _context.ViewChiTietLuongs
+            .Where(x => x.Thang == thang && x.Nam == nam)
+            .OrderBy(x => x.PhongBan) // Sắp xếp theo phòng ban
+            .ToList();
 
-    
+        return View(danhSachLuong);
+    }
+
 }

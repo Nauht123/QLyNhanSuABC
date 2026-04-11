@@ -25,6 +25,13 @@
                 ⚡ Tính lương tháng @DateTime.Now.Month/@DateTime.Now.Year
             </button>
         </form>
+        <a asp-controller="Luong"
+           asp-action="XemBangLuong"
+           asp-route-thang="@ViewBag.Thang"
+           asp-route-nam="@ViewBag.Nam"
+           class="btn btn-info text-white shadow-sm">
+            👁️ Xem chi tiết từ View SQL
+        </a>
     </div>
 }
 <!-- Bộ lọc -->

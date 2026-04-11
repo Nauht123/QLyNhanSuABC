@@ -193,4 +193,32 @@ public class ChamCongController : BaseController
         TempData["Success"] = "Xóa chấm công thành công!";
         return RedirectToAction("Index");
     }
+    // Action hiển thị Thống kê công dùng SQL Function
+    public IActionResult ThongKe(int? thang, int? nam)
+    {
+        var role = Request.Cookies["Role"];
+        if (role != "QuanLy") return RedirectToAction("Index", "Dashboard");
+
+        int t = thang ?? DateTime.Now.Month;
+        int n = nam ?? DateTime.Now.Year;
+
+        ViewBag.Thang = t;
+        ViewBag.Nam = n;
+
+        // BÍ QUYẾT LÀ Ở ĐÂY: Dùng LINQ gọi trực tiếp AppDbContext.TinhTongSoCong
+        // EF Core sẽ tự động ném cái hàm này xuống SQL Server để chạy
+        var thongKe = _context.NhanViens
+            .Select(nv => new ThongKeCongViewModel
+            {
+                MaNV = nv.MaNV,
+                HoTen = nv.HoTen,
+                PhongBan = nv.PhongBan.TenPB,
+                // Gọi SQL Function
+                TongCong = AppDbContext.TinhTongSoCong(nv.MaNV, t, n)
+            })
+            .OrderByDescending(x => x.TongCong) // Xếp ai nhiều công lên đầu
+            .ToList();
+
+        return View(thongKe);
+    }
 }

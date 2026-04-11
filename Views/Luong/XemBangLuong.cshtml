@@ -1,0 +1,63 @@
+﻿@model List<QLyNhanSuABC.Models.ChiTietLuongViewModel>
+@{
+    ViewData["Title"] = "Chi tiết bảng lương";
+
+    // Lấy tháng và năm từ bản ghi đầu tiên (nếu có) để in ra tiêu đề
+    int thang = Model.FirstOrDefault()?.Thang ?? DateTime.Now.Month;
+    int nam = Model.FirstOrDefault()?.Nam ?? DateTime.Now.Year;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>💰 Bảng lương chi tiết Tháng @thang/@nam</h2>
+    <a asp-action="Index" class="btn btn-secondary">🔙 Quay lại</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th width="80px">Mã NV</th>
+                    <th>Họ và Tên</th>
+                    <th>Phòng ban</th>
+                    <th>Chức vụ</th>
+                    <th class="text-end">Lương cơ bản</th>
+                    <th class="text-end">Tổng thực lãnh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold text-secondary">#@item.MaNV</td>
+                            <td class="fw-bold text-primary">@item.HoTen</td>
+                            <td><span class="badge bg-light text-dark border">@item.PhongBan</span></td>
+                            <td>@item.ChucVu</td>
+                            <td class="text-end">@item.LuongCoBan.ToString("N0") VNĐ</td>
+                            <td class="text-end fw-bold text-success">@item.TongLuong.ToString("N0") VNĐ</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-danger py-4">
+                            Chưa có dữ liệu lương của tháng @thang/@nam. Vui lòng chạy tính lương trước!
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            @if (Model.Any())
+            {
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="5" class="text-end text-danger">TỔNG QUỸ LƯƠNG:</td>
+                        <td class="text-end text-danger fs-5">@Model.Sum(x => x.TongLuong).ToString("N0") VNĐ</td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>

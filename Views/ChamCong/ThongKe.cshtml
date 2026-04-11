@@ -1,0 +1,81 @@
+﻿@model List<QLyNhanSuABC.Models.ThongKeCongViewModel>
+@{
+    ViewData["Title"] = "Thống kê Công";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 Thống kê Tổng công Nhân viên</h2>
+    <a asp-action="Index" class="btn btn-secondary">🔙 Quay lại danh sách</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select name="thang" class="form-select">
+            @for (int i = 1; i <= 12; i++)
+            {
+                <option value="@i" selected="@(i == (int)ViewBag.Thang)">Tháng @i</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="nam" class="form-select">
+            @for (int y = 2024; y <= 2026; y++)
+            {
+                <option value="@y" selected="@(y == (int)ViewBag.Nam)">@y</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">🔍 Thống kê</button>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="alert alert-info">
+            💡 Dữ liệu cột <strong>"Tổng số công"</strong> được tính toán trực tiếp từ cơ sở dữ liệu thông qua <code>SQL Function (fn_TinhTongSoCong)</code>.
+        </div>
+
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th width="100px" class="text-center">Mã NV</th>
+                    <th>Họ và Tên</th>
+                    <th>Phòng ban</th>
+                    <th class="text-center">Tổng số công (Tháng @ViewBag.Thang/@ViewBag.Nam)</th>
+                    <th width="150px" class="text-center">Đánh giá</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center fw-bold text-secondary">#@item.MaNV</td>
+                            <td class="fw-bold text-primary">@item.HoTen</td>
+                            <td>@item.PhongBan</td>
+                            <td class="text-center fw-bold fs-5 @(item.TongCong >= 24 ? "text-success" : "text-warning")">
+                                @item.TongCong.ToString("F1")
+                            </td>
+                            <td class="text-center">
+                                @if (item.TongCong >= 26)
+                                {
+                                    <span class="badge bg-success">🌟 Xuất sắc</span>
+                                }
+                                else if (item.TongCong >= 20)
+                                {
+                                    <span class="badge bg-primary">✅ Đạt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">⚠️ Thiếu công</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
