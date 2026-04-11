@@ -1,7 +1,7 @@
 ﻿@model List<QLyNhanSuABC.Models.Luong>
 @{
     ViewData["Title"] = "Lương";
-    var role = Context.Session.GetString("Role");
+    var role = Context.Request.Cookies["Role"];
 }
 
 <h2 class="mb-3">💰 Bảng lương</h2>
@@ -15,6 +15,18 @@
     <div class="alert alert-danger">❌ @TempData["Error"]</div>
 }
 
+@*  Thêm đoạn này vào trước bộ lọc *@
+@if (role == "QuanLy")
+{
+    <div class="d-flex gap-2 mb-3">
+        <form method="post" asp-action="TinhLuongTatCa">
+            <button class="btn btn-success"
+                    onclick="return confirm('Tính lương tháng @DateTime.Now.Month/@DateTime.Now.Year cho tất cả nhân viên?')">
+                ⚡ Tính lương tháng @DateTime.Now.Month/@DateTime.Now.Year
+            </button>
+        </form>
+    </div>
+}
 <!-- Bộ lọc -->
 <form method="get" class="row g-2 mb-3">
     <div class="col-auto">
@@ -38,12 +50,7 @@
     <div class="col-auto">
         <button class="btn btn-secondary">🔍 Lọc</button>
     </div>
-    @if (role == "QuanLy")
-    {
-        <div class="col-auto">
-            <a class="btn btn-primary" asp-action="Create">➕ Tính lương</a>
-        </div>
-    }
+   
 </form>
 
 <table class="table table-bordered table-hover">

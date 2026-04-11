@@ -57,8 +57,10 @@ public class ChamCongController : BaseController
     [HttpPost]
     public IActionResult ChamVao()
     {
-        var maNV = HttpContext.Session.GetInt32("MaNV");
-        if (maNV == null) return RedirectToAction("Login", "Auth");
+        // Read MaNV from cookie (consistent with login)
+        var maNVStr = Request.Cookies["MaNV"];
+        if (string.IsNullOrEmpty(maNVStr) || !int.TryParse(maNVStr, out var maNV))
+            return RedirectToAction("Login", "Auth");
 
         // Kiểm tra hợp đồng
         if (!_context.HopDongs.Any(x =>
@@ -74,7 +76,7 @@ public class ChamCongController : BaseController
             _context.Database.ExecuteSqlRaw(
                 "INSERT INTO ChamCongs (MaNV, NgayCham, GioVao, TrangThai, SoCong, SoGioLam) " +
                 "VALUES (@MaNV, @NgayCham, @GioVao, N'Có mặt', 0, 0)",
-                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV),
                 new Microsoft.Data.SqlClient.SqlParameter("@NgayCham", DateTime.Now),
                 new Microsoft.Data.SqlClient.SqlParameter("@GioVao", DateTime.Now)
             );
@@ -93,8 +95,9 @@ public class ChamCongController : BaseController
     [HttpPost]
     public IActionResult ChamRa()
     {
-        var maNV = HttpContext.Session.GetInt32("MaNV");
-        if (maNV == null) return RedirectToAction("Login", "Auth");
+        var maNVStr = Request.Cookies["MaNV"];
+        if (string.IsNullOrEmpty(maNVStr) || !int.TryParse(maNVStr, out var maNV))
+            return RedirectToAction("Login", "Auth");
 
         var cc = _context.ChamCongs.FirstOrDefault(x =>
             x.MaNV == maNV && x.NgayCham.Date == DateTime.Today);
@@ -117,7 +120,7 @@ public class ChamCongController : BaseController
             _context.Database.ExecuteSqlRaw(
                 "INSERT INTO ChamCongs (MaNV, NgayCham, GioVao, TrangThai, SoCong, SoGioLam) " +
                 "VALUES (@MaNV, @NgayCham, @GioVao, N'Có mặt', 0, 0)",
-                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", maNV),
                 new Microsoft.Data.SqlClient.SqlParameter("@NgayCham", DateTime.Now),
                 new Microsoft.Data.SqlClient.SqlParameter("@GioVao", DateTime.Now)
             );
@@ -138,7 +141,7 @@ public class ChamCongController : BaseController
     //  Quản lý sửa chấm công
     public IActionResult Edit(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
@@ -152,11 +155,10 @@ public class ChamCongController : BaseController
     [HttpPost]
     public IActionResult Edit(ChamCong cc)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
-        // Tính lại số giờ và công
         if (cc.GioVao != null && cc.GioRa != null)
         {
             cc.SoGioLam = (cc.GioRa - cc.GioVao)?.TotalHours ?? 0;
@@ -170,10 +172,9 @@ public class ChamCongController : BaseController
         return RedirectToAction("Index");
     }
 
-    //  Quản lý xóa chấm công
     public IActionResult Delete(int id)
     {
-        var role = HttpContext.Session.GetString("Role");
+        var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 

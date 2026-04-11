@@ -26,7 +26,6 @@ public class AuthController : Controller
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Expires = DateTime.Now.AddMinutes(30),
             SameSite = SameSiteMode.Strict
         };
 

@@ -40,10 +40,15 @@ public class NhanVienController : BaseController
     }
 
     [HttpPost]
+    [HttpPost]
     public IActionResult Create(NhanVien nv, string tenDangNhap, string matKhau)
     {
-        if (!ModelState.IsValid)
+        // ✅ Bỏ ModelState.IsValid, kiểm tra thủ công
+        if (string.IsNullOrEmpty(nv.HoTen) ||
+            string.IsNullOrEmpty(tenDangNhap) ||
+            string.IsNullOrEmpty(matKhau))
         {
+            TempData["Error"] = "Vui lòng điền đầy đủ thông tin bắt buộc!";
             ViewBag.PhongBans = _context.PhongBans.ToList();
             ViewBag.ChucVus = _context.ChucVus.ToList();
             return View(nv);
@@ -51,12 +56,11 @@ public class NhanVienController : BaseController
 
         try
         {
-            // ✅ Gọi SP thêm nhân viên + tự tạo tài khoản
             _context.Database.ExecuteSqlRaw(
                 "EXEC sp_ThemNhanVienMoi @HoTen, @Email, @SDT, @MaPB, @MaCV, @TenDangNhap, @MatKhau",
                 new Microsoft.Data.SqlClient.SqlParameter("@HoTen", nv.HoTen),
-                new Microsoft.Data.SqlClient.SqlParameter("@Email", nv.Email ?? ""),
-                new Microsoft.Data.SqlClient.SqlParameter("@SDT", nv.SDT ?? ""),
+                new Microsoft.Data.SqlClient.SqlParameter("@Email", (object?)nv.Email ?? DBNull.Value),
+                new Microsoft.Data.SqlClient.SqlParameter("@SDT", (object?)nv.SDT ?? DBNull.Value),
                 new Microsoft.Data.SqlClient.SqlParameter("@MaPB", nv.MaPB),
                 new Microsoft.Data.SqlClient.SqlParameter("@MaCV", nv.MaCV),
                 new Microsoft.Data.SqlClient.SqlParameter("@TenDangNhap", tenDangNhap),
@@ -73,5 +77,55 @@ public class NhanVienController : BaseController
             ViewBag.ChucVus = _context.ChucVus.ToList();
             return View(nv);
         }
+    }
+    public IActionResult Edit(int id)
+    {
+        var nv = _context.NhanViens.Find(id);
+        if (nv == null) return NotFound();
+
+        ViewBag.PhongBans = _context.PhongBans.ToList();
+        ViewBag.ChucVus = _context.ChucVus.ToList();
+        return View(nv);
+    }
+
+    [HttpPost]
+    public IActionResult Edit(NhanVien nv)
+    {
+        try
+        {
+            _context.NhanViens.Update(nv);
+            _context.SaveChanges();
+            TempData["Success"] = "Cập nhật nhân viên thành công!";
+            return RedirectToAction("Index");
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi: {ex.Message}";
+            ViewBag.PhongBans = _context.PhongBans.ToList();
+            ViewBag.ChucVus = _context.ChucVus.ToList();
+            return View(nv);
+        }
+    }
+
+    public IActionResult Delete(int id)
+    {
+        try
+        {
+            //  Trigger trg_KiemTraXoaNhanVien tự kiểm tra hợp đồng
+            _context.Database.ExecuteSqlRaw(
+                "DELETE FROM NhanViens WHERE MaNV = @MaNV",
+                new Microsoft.Data.SqlClient.SqlParameter("@MaNV", id)
+            );
+            TempData["Success"] = "Xóa nhân viên thành công!";
+        }
+        catch (Exception ex)
+        {
+            //  Trigger báo lỗi sẽ hiện ở đây
+            TempData["Error"] = ex.Message.Contains("Không thể xóa")
+                ? "Không thể xóa nhân viên đang có hợp đồng hiệu lực!"
+                : $"Lỗi: {ex.Message}";
+        }
+
+        return RedirectToAction("Index");
     }
 }

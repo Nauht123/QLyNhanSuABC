@@ -41,50 +41,41 @@ public class LuongController : BaseController
         return View(list);
     }
 
-    public IActionResult Create()
-    {
-        var role = Request.Cookies["Role"];
-        if (role != "QuanLy")
-            return RedirectToAction("Index");
-
-        ViewBag.NhanViens = _context.NhanViens.ToList();
-        return View();
-    }
-
     [HttpPost]
-    public IActionResult Create(Luong luong)
+    public IActionResult TinhLuongTatCa()
     {
         var role = Request.Cookies["Role"];
         if (role != "QuanLy")
             return RedirectToAction("Index");
 
-        // ✅ Ràng buộc: Chỉ tính lương cho NV có hợp đồng đang hiệu lực
-        if (!_context.HopDongs.Any(x =>
-            x.MaNV == luong.MaNV &&
-            x.TrangThai == "Đang hiệu lực"))
+        var thang = DateTime.Now.Month;
+        var nam = DateTime.Now.Year;
+
+        try
         {
-            TempData["Error"] = "Nhân viên này chưa có hợp đồng đang hiệu lực!";
-            ViewBag.NhanViens = _context.NhanViens.ToList();
-            return View(luong);
+            _context.Database.ExecuteSqlRaw(
+                "EXEC sp_TinhLuongThang @Thang, @Nam, @LuongCoBan",
+                new Microsoft.Data.SqlClient.SqlParameter("@Thang", thang),
+                new Microsoft.Data.SqlClient.SqlParameter("@Nam", nam),
+                new Microsoft.Data.SqlClient.SqlParameter("@LuongCoBan", 10000000m)
+            );
+
+            // ✅ Đếm số bản ghi vừa tạo để xác nhận
+            var soNV = _context.Luongs
+                .Count(x => x.Thang == thang && x.Nam == nam);
+
+            TempData["Success"] = soNV > 0
+                ? $"Đã tính lương tháng {thang}/{nam} cho {soNV} nhân viên!"
+                : $"Không có nhân viên nào đủ điều kiện tính lương! " +
+                  $"(Cần có hợp đồng đang hiệu lực và đã chấm công)";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = $"Lỗi SP: {ex.Message}";
         }
 
-        if (_context.Luongs.Any(x =>
-            x.MaNV == luong.MaNV &&
-            x.Thang == luong.Thang &&
-            x.Nam == luong.Nam))
-        {
-            TempData["Error"] = "Nhân viên này đã có lương tháng này rồi!";
-            ViewBag.NhanViens = _context.NhanViens.ToList();
-            return View(luong);
-        }
-
-        luong.TongLuong = luong.LuongCoBan + luong.PhuCap - luong.KhauTru;
-        _context.Luongs.Add(luong);
-        _context.SaveChanges();
-        TempData["Success"] = "Thêm lương thành công!";
-        return RedirectToAction("Index");
+        return RedirectToAction("Index", new { thang, nam });
     }
-
     public IActionResult Edit(int id)
     {
         var role = Request.Cookies["Role"];
@@ -129,32 +120,5 @@ public class LuongController : BaseController
         return RedirectToAction("Index");
     }
 
-    //  Tính lương tự động theo số công chấm công
-    [HttpPost]
-    public IActionResult TinhLuongTuDong(int maNV, int thang, int nam,
-                                      decimal luongCoBan, decimal phuCap, decimal khauTru)
-    {
-        var role = Request.Cookies["Role"];
-        if (role != "QuanLy")
-            return RedirectToAction("Index");
-
-        try
-        {
-            // ✅ Gọi SP thay vì tính thủ công
-            _context.Database.ExecuteSqlRaw(
-                "EXEC sp_TinhLuongThang @Thang, @Nam, @LuongCoBan",
-                new Microsoft.Data.SqlClient.SqlParameter("@Thang", thang),
-                new Microsoft.Data.SqlClient.SqlParameter("@Nam", nam),
-                new Microsoft.Data.SqlClient.SqlParameter("@LuongCoBan", luongCoBan)
-            );
-
-            TempData["Success"] = $"Tính lương tháng {thang}/{nam} thành công!";
-        }
-        catch (Exception ex)
-        {
-            TempData["Error"] = $"Lỗi: {ex.Message}";
-        }
-
-        return RedirectToAction("Index");
-    }
+    
 }

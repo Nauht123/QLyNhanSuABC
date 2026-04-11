@@ -1,39 +1,74 @@
-﻿@model QLyNhanSuABC.Models.Luong
+﻿@model QLyNhanSuABC.Models.NhanVien
 @{
-    ViewData["Title"] = "Sửa lương";
+    ViewData["Title"] = "Sửa nhân viên";
 }
 
-<h2 class="mb-3">✏️ Sửa lương</h2>
+<h2 class="mb-3">✏️ Sửa nhân viên</h2>
 
-<div class="card shadow" style="max-width:500px">
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">❌ @TempData["Error"]</div>
+}
+
+<div class="card shadow" style="max-width:600px">
     <div class="card-body">
         <form method="post">
-            <input type="hidden" name="MaL" value="@Model.MaL" />
             <input type="hidden" name="MaNV" value="@Model.MaNV" />
-            <input type="hidden" name="Thang" value="@Model.Thang" />
-            <input type="hidden" name="Nam" value="@Model.Nam" />
 
-            <div class="mb-2">
-                <label>Tháng/Năm</label>
-                <input class="form-control" value="Tháng @Model.Thang/@Model.Nam"
-                       disabled />
+            <div class="mb-3">
+                <label>Họ tên</label>
+                <input name="HoTen" class="form-control"
+                       value="@Model.HoTen" required />
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label>Ngày sinh</label>
+                    <input name="NgaySinh" type="date" class="form-control"
+                           value="@Model.NgaySinh.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col mb-3">
+                    <label>Giới tính</label>
+                    <select name="GioiTinh" class="form-select">
+                        <option value="Nam" selected="@(Model.GioiTinh == "Nam")">Nam</option>
+                        <option value="Nữ" selected="@(Model.GioiTinh == "Nữ")">Nữ</option>
+                    </select>
+                </div>
             </div>
             <div class="mb-3">
-                <label>Lương cơ bản (đ)</label>
-                <input name="LuongCoBan" type="number" class="form-control"
-                       value="@Model.LuongCoBan" required />
+                <label>Số điện thoại</label>
+                <input name="SDT" class="form-control" value="@Model.SDT" />
             </div>
             <div class="mb-3">
-                <label>Phụ cấp (đ)</label>
-                <input name="PhuCap" type="number" class="form-control"
-                       value="@Model.PhuCap" />
+                <label>Email</label>
+                <input name="Email" type="email" class="form-control"
+                       value="@Model.Email" />
             </div>
             <div class="mb-3">
-                <label>Khấu trừ (đ)</label>
-                <input name="KhauTru" type="number" class="form-control"
-                       value="@Model.KhauTru" />
+                <label>Phòng ban</label>
+                <select name="MaPB" class="form-select">
+                    @foreach (var pb in ViewBag.PhongBans)
+                    {
+                        <option value="@pb.MaPB"
+                                selected="@(pb.MaPB == Model.MaPB)">
+                            @pb.TenPB
+                        </option>
+                    }
+                </select>
             </div>
-            <button class="btn btn-warning">Cập nhật</button>
+            <div class="mb-3">
+                <label>Chức vụ</label>
+                <select name="MaCV" class="form-select">
+                    @foreach (var cv in ViewBag.ChucVus)
+                    {
+                        <option value="@cv.MaCV"
+                                selected="@(cv.MaCV == Model.MaCV)">
+                            @cv.TenCV
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <button class="btn btn-warning">💾 Cập nhật</button>
             <a class="btn btn-secondary" asp-action="Index">Hủy</a>
         </form>
     </div>

@@ -1,7 +1,7 @@
 ﻿@model List<QLyNhanSuABC.Models.ChamCong>
 @{
     ViewData["Title"] = "Chấm công";
-    var role = Context.Session.GetString("Role");
+    var role = Context.Request.Cookies["Role"];
     var chamHomNay = ViewBag.ChamHomNay as QLyNhanSuABC.Models.ChamCong;
 }
 

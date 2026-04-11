@@ -69,7 +69,7 @@ public class HopDongController : BaseController
         hd.TrangThai = "Chờ ký";
         hd.NhanVienDaKy = false;
         hd.QuanLyDaKy = false;
-        hd.NguoiCapNhat = HttpContext.Session.GetString("TenDangNhap");
+        hd.NguoiCapNhat = Request.Cookies["TenDangNhap"];
         hd.NgayCapNhat = DateTime.Now;
 
         _context.HopDongs.Add(hd);
@@ -84,8 +84,7 @@ public class HopDongController : BaseController
     {
         var role = Request.Cookies["Role"];
         var maNV = int.Parse(Request.Cookies["MaNV"] ?? "0");
-        var tenDangNhap = HttpContext.Session.GetString("TenDangNhap");
-
+        var tenDangNhap = Request.Cookies["TenDangNhap"];
         var hd = _context.HopDongs.Find(id);
         if (hd == null) return NotFound();
 
@@ -205,7 +204,7 @@ public class HopDongController : BaseController
         hd.NgayNhanVienKy = null;
         hd.NgayQuanLyKy = null;
         hd.GhiChu = $"Gia hạn đến {ngayKetThucMoi:dd/MM/yyyy}. {ghiChu}";
-        hd.NguoiCapNhat = HttpContext.Session.GetString("TenDangNhap");
+        hd.NguoiCapNhat = Request.Cookies["TenDangNhap"];
         hd.NgayCapNhat = DateTime.Now;
 
         _context.HopDongs.Update(hd);
@@ -273,7 +272,7 @@ public class HopDongController : BaseController
         hd.TrangThai = "Đã chấm dứt";
         hd.NgayKetThuc = DateTime.Today;
         hd.GhiChu = $"Lý do chấm dứt: {lyDo}";
-        hd.NguoiCapNhat = HttpContext.Session.GetString("TenDangNhap");
+        hd.NguoiCapNhat = Request.Cookies["TenDangNhap"];
         hd.NgayCapNhat = DateTime.Now;
 
         _context.HopDongs.Update(hd);

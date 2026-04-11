@@ -1,0 +1,46 @@
+﻿@model QLyNhanSuABC.Models.NhanVien
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+
+<h2 class="mb-4">👤 Thông tin cá nhân</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+
+<div class="card shadow" style="max-width:600px">
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <td width="150px"><strong>Họ tên:</strong></td>
+                <td>@Model.HoTen</td>
+            </tr>
+            <tr>
+                <td><strong>Ngày sinh:</strong></td>
+                <td>@Model.NgaySinh.ToString("dd/MM/yyyy")</td>
+            </tr>
+            <tr>
+                <td><strong>Giới tính:</strong></td>
+                <td>@Model.GioiTinh</td>
+            </tr>
+            <tr>
+                <td><strong>SĐT:</strong></td>
+                <td>@Model.SDT</td>
+            </tr>
+            <tr>
+                <td><strong>Email:</strong></td>
+                <td>@Model.Email</td>
+            </tr>
+            <tr>
+                <td><strong>Phòng ban:</strong></td>
+                <td>@Model.PhongBan?.TenPB</td>
+            </tr>
+            <tr>
+                <td><strong>Chức vụ:</strong></td>
+                <td>@Model.ChucVu?.TenCV</td>
+            </tr>
+        </table>
+    </div>
+</div>
